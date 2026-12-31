@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hello 2027 — Interactive New Year Wish & Game</title>
-  <meta name="description" content="Launch sky lanterns with your 2027 wishes, watch live fireworks, count down to midnight, and play the Spark Rush mini-game." />
+  <title>For Anushi — A Little 2027 World ❤️</title>
+  <meta name="description" content="A little interactive 2027 world made with love by Aken for Anushi (his Princess) — fireworks, wish lanterns, mini-game, and heartfelt notes." />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -27,6 +27,7 @@
     </nav>
 
     <div class="topbar-actions">
+      <a href="about.html" class="icon-btn" style="display:grid;place-items:center;text-decoration:none" title="About this little world" aria-label="About this little world">♡</a>
       <button id="previewBtn" class="icon-btn" title="Preview midnight celebration" aria-label="Preview midnight celebration">🎆</button>
       <button id="soundBtn" class="icon-btn" title="Toggle sound effects" aria-pressed="false" aria-label="Toggle sound effects">🔇</button>
     </div>
@@ -37,8 +38,8 @@
     <!-- MODE 1: SKY & WISH -->
     <section id="mode-sky" class="mode-panel active" role="tabpanel">
       <div class="hero-card">
-        <p id="greetingBanner" class="eyebrow">COUNTING DOWN TO MIDNIGHT</p>
-        <h1 id="headline" class="display-title">Hello, <span class="gold-shimmer">2027</span></h1>
+        <p id="greetingBanner" class="eyebrow">A LITTLE WORLD MADE BY AKEN FOR HIS PRINCESS</p>
+        <h1 id="headline" class="display-title">Hello, <span class="gold-shimmer">Anushi</span> ❤️</h1>
 
         <div id="countdown" class="countdown" aria-live="polite">
           <div class="time-box">
@@ -66,8 +67,8 @@
 
         <form id="wishForm" class="wish-form" autocomplete="off">
           <div class="input-row">
-            <input id="recipientInput" type="text" maxlength="28" placeholder="Your name or someone's name" aria-label="Name for the wish" />
-            <input id="wishInput" type="text" maxlength="70" placeholder="Make a wish for 2027..." aria-label="Your 2027 wish" />
+            <input id="recipientInput" type="text" maxlength="28" value="Anushi" placeholder="For Anushi" aria-label="Name for the wish" />
+            <input id="wishInput" type="text" maxlength="70" placeholder="Make a little wish for our 2027..." aria-label="Your 2027 wish" />
           </div>
           <div class="btn-row">
             <button type="submit" class="btn-primary">Release Wish Lantern ✨</button>
@@ -131,38 +132,38 @@
       <div class="split-grid">
         <!-- Fortune Envelope -->
         <div class="glass-card fortune-box">
-          <p class="eyebrow">MIDNIGHT ORACLE</p>
-          <h2 class="section-title">2027 Fortune Card</h2>
-          <div class="flip-scene" id="fortuneScene" tabindex="0" role="button" aria-label="Flip your 2027 fortune card">
+          <p class="eyebrow">FROM AKEN'S HEART</p>
+          <h2 class="section-title">Little Notes for Anushi</h2>
+          <div class="flip-scene" id="fortuneScene" tabindex="0" role="button" aria-label="Flip your 2027 note card">
             <div class="flip-card" id="fortuneCard">
               <div class="flip-face flip-front">
                 <div class="seal">2027</div>
-                <p>Tap to open your<br />New Year Fortune</p>
+                <p>Tap to open a little<br />note for Anushi 💌</p>
               </div>
               <div class="flip-face flip-back">
-                <span class="eyebrow small">YOUR 2027 OMEN</span>
+                <span class="eyebrow small">A NOTE FOR MY PRINCESS</span>
                 <p id="fortuneQuote" class="fortune-quote"></p>
                 <div class="fortune-meta">
-                  <span>Lucky Hue: <strong id="fortuneColor">Gold</strong></span>
-                  <span>Number: <strong id="fortuneNumber">27</strong></span>
+                  <span>Mood: <strong id="fortuneColor">Gold</strong></span>
+                  <span>Wish #: <strong id="fortuneNumber">27</strong></span>
                 </div>
               </div>
             </div>
           </div>
           <div class="btn-row center">
-            <button id="newFortuneBtn" class="btn-secondary">Draw Another Card</button>
+            <button id="newFortuneBtn" class="btn-secondary">Draw Another Note</button>
           </div>
         </div>
 
         <!-- Time Capsule -->
         <div class="glass-card capsule-box">
-          <p class="eyebrow">TIME CAPSULE</p>
-          <h2 class="section-title">3 Intentions for 2027</h2>
-          <p class="card-copy small">Saved locally in your browser so you can revisit them anytime this year.</p>
+          <p class="eyebrow">OUR 2027 DREAMS</p>
+          <h2 class="section-title">3 Dreams for Us</h2>
+          <p class="card-copy small">Saved locally in your browser so we can revisit them anytime in 2027.</p>
           <form id="capsuleForm" class="capsule-form">
-            <input id="goal1" type="text" maxlength="80" placeholder="1. Something I want to build or learn..." aria-label="First intention" />
-            <input id="goal2" type="text" maxlength="80" placeholder="2. A habit I want to keep..." aria-label="Second intention" />
-            <input id="goal3" type="text" maxlength="80" placeholder="3. A memory I want to make..." aria-label="Third intention" />
+            <input id="goal1" type="text" maxlength="80" placeholder="1. A memory we want to make together..." aria-label="First dream" />
+            <input id="goal2" type="text" maxlength="80" placeholder="2. A silly adventure to try in 2027..." aria-label="Second dream" />
+            <input id="goal3" type="text" maxlength="80" placeholder="3. A promise we want to keep..." aria-label="Third dream" />
             <div class="btn-row">
               <button type="submit" class="btn-primary">Seal Capsule 🔒</button>
               <button type="button" id="copyCapsuleBtn" class="btn-secondary">Copy</button>

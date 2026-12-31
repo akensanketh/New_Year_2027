@@ -5,14 +5,14 @@ const TARGET_YEAR = 2027;
 const TARGET_TIME = new Date(`January 1, ${TARGET_YEAR} 00:00:00`).getTime();
 
 const FORTUNES = [
-  { text: 'A bold idea you sketch this spring will become your proudest moment by autumn.', color: 'Champagne Gold', number: 27 },
-  { text: 'Unexpected kindness opens a door you didn’t even know was waiting for you.', color: 'Aurora Cyan', number: 14 },
-  { text: 'Consistent small steps turn a quiet goal into an unstoppable breakthrough.', color: 'Amber Glow', number: 9 },
-  { text: 'Say yes to one unfamiliar adventure — it brings your favorite memory of 2027.', color: 'Rose Quartz', number: 33 },
-  { text: 'Clarity arrives right after you let go of something you outgrew in 2026.', color: 'Midnight Silver', number: 7 },
-  { text: 'Your curiosity sparks a new friendship that makes the whole year brighter.', color: 'Starlight Blue', number: 21 },
-  { text: 'Trust the timing: the patience you practiced is finally paying off.', color: 'Emerald Mist', number: 11 },
-  { text: 'Create more than you consume this year, and joy will follow your craft.', color: 'Solar Gold', number: 42 },
+  { text: 'Anushi, you deserve more than an ordinary New Year wish — you deserve a whole little universe of happiness in 2027.', color: 'Rose Gold', number: 27 },
+  { text: 'Let’s keep choosing understanding over misunderstanding, communication over silence, and love over pride.', color: 'Lavender', number: 14 },
+  { text: 'Even on silly-argument days, I’m always glad to find our way back to the same team.', color: 'Warm Amber', number: 9 },
+  { text: 'Here’s to more laughter, unexpected little moments, and memories we’ll smile about for years.', color: 'Starlight Pink', number: 33 },
+  { text: 'Thank you for being part of my world, my Princess. You make ordinary days feel quietly magical.', color: 'Champagne Gold', number: 7 },
+  { text: 'I can’t promise every day will be perfect — only that my care for you will stay honest and steady.', color: 'Aurora Cyan', number: 21 },
+  { text: 'Official 2027 reminder: take your time, laugh loudly, and never forget how much you mean to me.', color: 'Soft Rose', number: 11 },
+  { text: 'Happy New Year 2027, Anushi. Love, Aken — for my Princess, always. 👑', color: 'Midnight Gold', number: 42 },
 ];
 
 const STORAGE_BEST = 'ny2027_spark_best';
@@ -189,8 +189,8 @@ soundBtn.addEventListener('click', () => {
 // Midnight celebration trigger
 function triggerMidnightCelebration() {
   celebrated = true;
-  greetingBanner.textContent = 'WELCOME TO THE NEW YEAR';
-  headline.innerHTML = 'Happy New Year <span class="gold-shimmer">2027</span>! ✨';
+  greetingBanner.textContent = 'WELCOME TO OUR 2027 · WITH LOVE, AKEN';
+  headline.innerHTML = 'Happy New Year 2027, <span class="gold-shimmer">Anushi</span>! 👑';
   countdownEl.classList.add('hidden');
   sky.launchSalvo(8);
   sound.playFanfare();
@@ -243,8 +243,8 @@ loadSharedWishFromURL();
 // Launch wish lantern
 wishForm.addEventListener('submit', (e) => {
   e.preventDefault();
-  const name = recipientInput.value.trim() || 'You';
-  const wish = wishInput.value.trim() || 'Health, joy, and unforgettable adventures in 2027!';
+  const name = recipientInput.value.trim() || 'Anushi';
+  const wish = wishInput.value.trim() || 'More laughter, understanding, and beautiful memories together in 2027!';
   sky.releaseLantern(wish, name);
   sharedWishCard.textContent = `Lantern launched for ${name}: “${wish}”`;
   sharedWishCard.classList.remove('hidden');
@@ -442,5 +442,8 @@ copyCapsuleBtn.addEventListener('click', async () => {
   }
 });
 
-// Initialize best score on load
+// Initialize best score and launch a welcome lantern for Anushi
 updateHud();
+setTimeout(() => {
+  sky.releaseLantern('Happy New Year 2027, Anushi! For my Princess, always. 👑', 'Aken ❤️');
+}, 900);
