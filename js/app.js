@@ -12,14 +12,16 @@ const TARGET_YEAR = 2027;
 const TARGET_TIME = new Date(`January 1, ${TARGET_YEAR} 00:00:00`).getTime();
 
 const FORTUNES = [
-  { text: 'Anushi, you deserve more than an ordinary New Year wish — you deserve a whole little universe of happiness in 2027.', color: 'Rose Gold', number: 27 },
-  { text: 'Let’s keep choosing understanding over misunderstanding, communication over silence, and love over pride.', color: 'Lavender', number: 14 },
-  { text: 'Even on silly-argument days, I’m always glad to find our way back to the same team.', color: 'Warm Amber', number: 9 },
-  { text: 'Here’s to more laughter, unexpected little moments, and memories we’ll smile about for years.', color: 'Starlight Pink', number: 33 },
-  { text: 'Thank you for being part of my world, my Princess. You make ordinary days feel quietly magical.', color: 'Champagne Gold', number: 7 },
-  { text: 'I can’t promise every day will be perfect — only that my care for you will stay honest and steady.', color: 'Aurora Cyan', number: 21 },
-  { text: 'Official 2027 reminder: take your time, laugh loudly, and never forget how much you mean to me.', color: 'Soft Rose', number: 11 },
-  { text: 'Happy New Year 2027, Anushi. Love, Aken — for my Princess, always. 👑', color: 'Midnight Gold', number: 42 },
+  { text: 'Welcome to our little corner of the universe, Anushi — made with love, especially for my Princess.', color: 'Champagne Gold', number: 27 },
+  { text: 'You deserve more than an ordinary New Year wish. This whole little world is here to remind you how much you mean to me.', color: 'Rose Quartz', number: 1 },
+  { text: 'We might not always understand each other perfectly, Anushi — yet I still believe there is so much happiness waiting for us.', color: 'Lavender Mist', number: 14 },
+  { text: 'Here’s to choosing understanding over misunderstanding, communication over silence, and love over pride.', color: 'Warm Amber', number: 3 },
+  { text: 'Even after silly arguments and difficult days, I hope we keep coming back to laughter, warmth, and the same team.', color: 'Starlight Pink', number: 9 },
+  { text: 'I wanted to give you something different this New Year — something you could explore, smile at, laugh about, and remember.', color: 'Aurora Cyan', number: 21 },
+  { text: 'Little messages from my heart, memories worth keeping, silly surprises, and dreams for our 2027 — all yours, Princess.', color: 'Soft Gold', number: 7 },
+  { text: 'I can’t promise every day of 2027 will be perfect, but I promise to keep trying to make it beautiful with you.', color: 'Moonlight Silver', number: 11 },
+  { text: 'Whenever you need a reminder: you are deeply appreciated, cherished, and my favorite part of this little world.', color: 'Blush Rose', number: 33 },
+  { text: 'Let’s make 2027 a year filled with beautiful memories. Made with love, Aken — for my Princess, Anushi, always. 👑', color: 'Midnight Gold', number: 2027 },
 ];
 
 const STORAGE_BEST = 'ny2027_spark_best';
