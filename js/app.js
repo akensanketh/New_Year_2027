@@ -36,7 +36,6 @@ const panels = {
   fortune: document.getElementById('mode-fortune'),
 };
 const soundBtn = document.getElementById('soundBtn');
-const previewBtn = document.getElementById('previewBtn');
 const toastEl = document.getElementById('toast');
 const wishPopover = document.getElementById('wishPopover');
 const popoverText = document.getElementById('popoverText');
@@ -212,12 +211,6 @@ function triggerMidnightCelebration() {
   sky.launchSalvo(8);
   sound.playFanfare();
 }
-
-previewBtn.addEventListener('click', () => {
-  if (currentMode !== 'sky') switchMode('sky');
-  triggerMidnightCelebration();
-  showToast('Midnight 2027 celebration launched! 🎆');
-});
 
 // Countdown timer
 const pad = (n) => String(Math.max(0, n)).padStart(2, '0');
