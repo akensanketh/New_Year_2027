@@ -9,7 +9,8 @@ import {
 } from './supabase.js';
 
 const TARGET_YEAR = 2027;
-const TARGET_TIME = new Date(`January 1, ${TARGET_YEAR} 00:00:00`).getTime();
+// Midnight New Year 2027 in Sri Lanka Time (UTC+05:30)
+const TARGET_TIME = new Date(`${TARGET_YEAR}-01-01T00:00:00+05:30`).getTime();
 
 const FORTUNES = [
   { text: 'Welcome to our little corner of the universe, Anushi — made with love, especially for my Princess.', color: 'Champagne Gold', number: 27 },
