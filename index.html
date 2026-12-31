@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -72,12 +72,12 @@
           </div>
           <div class="btn-row">
             <button type="submit" class="btn-primary">Release Wish Lantern ✨</button>
-            <button type="button" id="shareBtn" class="btn-secondary">Copy Wish Link</button>
             <button type="button" id="salvoBtn" class="btn-secondary">Grand Salvo</button>
           </div>
         </form>
 
         <p class="hint">Click or drag anywhere on the sky to launch fireworks &middot; Press <kbd>Space</kbd> for a burst</p>
+        <p id="backendStatus" class="backend-status">Connecting to our 2027 sky…</p>
       </div>
     </section>
 
@@ -108,6 +108,12 @@
           <button id="startGameBtn" class="btn-primary">Start Game 🚀</button>
         </div>
         <p class="best-line">Personal Best: <strong id="menuBest">0</strong></p>
+        <div class="leaderboard-box">
+          <p class="eyebrow small">GLOBAL TOP 5</p>
+          <ol id="leaderboardList" class="leaderboard-list">
+            <li class="lb-empty">Loading scores…</li>
+          </ol>
+        </div>
       </div>
 
       <div id="gameOverCard" class="glass-card game-card hidden">
@@ -120,6 +126,11 @@
           <div><strong id="statMaxCombo">x1</strong><span>Max Combo</span></div>
           <div><strong id="statBest">0</strong><span>Best</span></div>
         </div>
+        <form id="submitScoreForm" class="score-submit-row" autocomplete="off">
+          <input id="playerNameInput" type="text" maxlength="24" value="Anushi" placeholder="Your name for the leaderboard" aria-label="Player name for leaderboard" />
+          <button type="submit" id="submitScoreBtn" class="btn-primary">Submit Score</button>
+        </form>
+        <p id="scoreSubmitStatus" class="capsule-status"></p>
         <div class="btn-row center">
           <button id="playAgainBtn" class="btn-primary">Play Again</button>
           <button id="copyScoreBtn" class="btn-secondary">Copy Score</button>

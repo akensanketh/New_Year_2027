@@ -1,5 +1,12 @@
-﻿import { SkyEngine } from './fireworks.js';
+import { SkyEngine } from './fireworks.js';
 import { sound } from './audio.js';
+import {
+  fetchRecentWishes,
+  saveWish,
+  fetchLeaderboard,
+  submitLeaderboardScore,
+  saveDreamsCapsule,
+} from './supabase.js';
 
 const TARGET_YEAR = 2027;
 const TARGET_TIME = new Date(`January 1, ${TARGET_YEAR} 00:00:00`).getTime();
@@ -45,8 +52,8 @@ const sharedWishCard = document.getElementById('sharedWishCard');
 const wishForm = document.getElementById('wishForm');
 const recipientInput = document.getElementById('recipientInput');
 const wishInput = document.getElementById('wishInput');
-const shareBtn = document.getElementById('shareBtn');
 const salvoBtn = document.getElementById('salvoBtn');
+const backendStatus = document.getElementById('backendStatus');
 
 // Game elements
 const gameHud = document.getElementById('gameHud');
@@ -66,6 +73,11 @@ const gameFortuneText = document.getElementById('gameFortuneText');
 const statCaught = document.getElementById('statCaught');
 const statMaxCombo = document.getElementById('statMaxCombo');
 const statBest = document.getElementById('statBest');
+const leaderboardList = document.getElementById('leaderboardList');
+const submitScoreForm = document.getElementById('submitScoreForm');
+const playerNameInput = document.getElementById('playerNameInput');
+const submitScoreBtn = document.getElementById('submitScoreBtn');
+const scoreSubmitStatus = document.getElementById('scoreSubmitStatus');
 
 // Fortune & Capsule elements
 const fortuneScene = document.getElementById('fortuneScene');
@@ -171,6 +183,9 @@ function switchMode(mode) {
   if (mode === 'fortune') {
     loadCapsule();
   }
+  if (mode === 'game') {
+    refreshLeaderboard();
+  }
   wishPopover.classList.add('hidden');
 }
 
@@ -240,8 +255,8 @@ function loadSharedWishFromURL() {
 }
 loadSharedWishFromURL();
 
-// Launch wish lantern
-wishForm.addEventListener('submit', (e) => {
+// Launch wish lantern (saved to Supabase when available, with local fallback)
+wishForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const name = recipientInput.value.trim() || 'Anushi';
   const wish = wishInput.value.trim() || 'More laughter, understanding, and beautiful memories together in 2027!';
@@ -249,23 +264,19 @@ wishForm.addEventListener('submit', (e) => {
   sharedWishCard.textContent = `Lantern launched for ${name}: “${wish}”`;
   sharedWishCard.classList.remove('hidden');
   wishInput.value = '';
-  showToast('Your 2027 wish lantern is rising into the sky! 🏮');
   sound.playChime(659.25, 0.3);
-});
 
-// Copy shareable wish URL
-shareBtn.addEventListener('click', async () => {
-  const url = new URL(window.location.href);
-  const to = recipientInput.value.trim();
-  const wish = wishInput.value.trim();
-  url.search = '';
-  if (to) url.searchParams.set('to', to);
-  if (wish) url.searchParams.set('wish', wish);
   try {
-    await navigator.clipboard.writeText(url.toString());
-    showToast('Shareable 2027 wish link copied! 🔗');
+    const { source } = await saveWish({ recipient: name, message: wish });
+    if (source === 'supabase') {
+      showToast('Wish lantern saved to our 2027 sky! 🏮');
+      backendStatus.textContent = 'Sky connected · Saved to Supabase';
+    } else {
+      showToast('Wish lantern launched (saved locally until DB schema is applied).');
+      backendStatus.textContent = 'Local fallback · Run supabase/schema.sql in Supabase';
+    }
   } catch {
-    showToast('Copy the URL from your address bar to share.');
+    showToast('Your 2027 wish lantern is rising into the sky! 🏮');
   }
 });
 
@@ -343,10 +354,84 @@ function endGame() {
 
   gameTierTitle.textContent = tier;
   gameFortuneText.textContent = msg;
+  scoreSubmitStatus.textContent = '';
+  submitScoreBtn.disabled = gameState.score <= 0;
   gameOverCard.classList.remove('hidden');
   sky.launchSalvo(6);
   sound.playFanfare();
 }
+
+async function refreshLeaderboard() {
+  try {
+    const { rows, source } = await fetchLeaderboard(5);
+    if (!rows.length) {
+      leaderboardList.innerHTML = '<li class="lb-empty">No scores yet — be the first!</li>';
+      return;
+    }
+    leaderboardList.innerHTML = '';
+    rows.forEach((row, idx) => {
+      const li = document.createElement('li');
+      const nameSpan = document.createElement('span');
+      nameSpan.textContent = `${idx + 1}. ${row.player_name}`;
+      const scoreStrong = document.createElement('strong');
+      scoreStrong.textContent = `${row.score}`;
+      li.append(nameSpan, scoreStrong);
+      leaderboardList.appendChild(li);
+    });
+    if (source === 'local') {
+      backendStatus.textContent = 'Local fallback · Run supabase/schema.sql in Supabase';
+    }
+  } catch {
+    leaderboardList.innerHTML = '<li class="lb-empty">Leaderboard unavailable</li>';
+  }
+}
+
+async function loadCommunityWishes() {
+  try {
+    const { rows, source } = await fetchRecentWishes(8);
+    if (source === 'supabase') {
+      backendStatus.textContent = rows.length
+        ? `Sky connected · ${rows.length} saved wishes floating`
+        : 'Sky connected · Release the first wish!';
+    } else {
+      backendStatus.textContent = 'Local fallback · Run supabase/schema.sql in Supabase';
+    }
+    rows.slice(0, 5).forEach((w, idx) => {
+      setTimeout(() => {
+        sky.releaseLantern(w.message, w.recipient);
+      }, 1600 + idx * 1800);
+    });
+  } catch {
+    backendStatus.textContent = 'Offline mode · Wishes stay local';
+  }
+}
+
+submitScoreForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const playerName = playerNameInput.value.trim();
+  if (!playerName) {
+    showToast('Enter your name to submit your score.');
+    return;
+  }
+  submitScoreBtn.disabled = true;
+  try {
+    const { source } = await submitLeaderboardScore({
+      player_name: playerName,
+      score: gameState.score,
+      caught: gameState.caught,
+      max_combo: gameState.maxCombo,
+      tier: gameTierTitle.textContent,
+    });
+    scoreSubmitStatus.textContent = source === 'supabase'
+      ? 'Submitted to leaderboard! 🏆'
+      : 'Saved locally (run supabase/schema.sql for cloud sync).';
+    showToast(source === 'supabase' ? 'Score saved to Supabase!' : 'Score saved locally!');
+    refreshLeaderboard();
+  } catch {
+    submitScoreBtn.disabled = false;
+    scoreSubmitStatus.textContent = 'Could not submit score. Try again.';
+  }
+});
 
 startGameBtn.addEventListener('click', startGame);
 playAgainBtn.addEventListener('click', startGame);
@@ -408,11 +493,11 @@ function loadCapsule() {
   }
 }
 
-capsuleForm.addEventListener('submit', (e) => {
+capsuleForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const goals = goalInputs.map((el) => el.value.trim());
   if (!goals.some(Boolean)) {
-    showToast('Write at least one 2027 intention first.');
+    showToast('Write at least one 2027 dream first.');
     return;
   }
   const payload = {
@@ -420,8 +505,11 @@ capsuleForm.addEventListener('submit', (e) => {
     savedAt: new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }),
   };
   localStorage.setItem(STORAGE_CAPSULE, JSON.stringify(payload));
-  capsuleStatus.textContent = `Sealed on ${payload.savedAt} ✨`;
-  showToast('Time capsule sealed for 2027! 🔒');
+  const source = await saveDreamsCapsule(goals);
+  capsuleStatus.textContent = source === 'supabase'
+    ? `Sealed safely in our 2027 vault on ${payload.savedAt} ✨`
+    : `Sealed on ${payload.savedAt} (saved locally) ✨`;
+  showToast(source === 'supabase' ? 'Dreams saved safely for 2027! 🔒' : 'Time capsule sealed locally! 🔒');
   sound.playFanfare();
 });
 
@@ -442,8 +530,10 @@ copyCapsuleBtn.addEventListener('click', async () => {
   }
 });
 
-// Initialize best score and launch a welcome lantern for Anushi
+// Initialize best score, welcome lantern & Supabase sync on load
 updateHud();
+loadCommunityWishes();
+refreshLeaderboard();
 setTimeout(() => {
   sky.releaseLantern('Happy New Year 2027, Anushi! For my Princess, always. 👑', 'Aken ❤️');
 }, 900);

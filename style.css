@@ -384,6 +384,66 @@ input[type="text"]:focus {
   color: var(--subtle);
 }
 
+.backend-status {
+  margin-top: 8px;
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
+  color: var(--cyan);
+  opacity: 0.88;
+}
+
+.leaderboard-box {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  text-align: left;
+}
+
+.leaderboard-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.leaderboard-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.leaderboard-list li strong {
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.leaderboard-list .lb-empty {
+  justify-content: center;
+  color: var(--subtle);
+  background: transparent;
+}
+
+.score-submit-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.score-submit-row input[type="text"] {
+  flex: 1;
+}
+
+.score-submit-row button {
+  white-space: nowrap;
+}
+
 kbd {
   display: inline-block;
   padding: 1px 6px;
