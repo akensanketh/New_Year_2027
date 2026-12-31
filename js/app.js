@@ -55,6 +55,9 @@ const wishForm = document.getElementById('wishForm');
 const recipientInput = document.getElementById('recipientInput');
 const wishInput = document.getElementById('wishInput');
 const salvoBtn = document.getElementById('salvoBtn');
+const openWishLetterBtn = document.getElementById('openWishLetterBtn');
+const wishLetterModal = document.getElementById('wishLetterModal');
+const closeWishLetterBtn = document.getElementById('closeWishLetterBtn');
 const backendStatus = document.getElementById('backendStatus');
 
 // Game elements
@@ -162,6 +165,7 @@ window.addEventListener('keydown', (e) => {
   }
   if (e.key === 'Escape') {
     wishPopover.classList.add('hidden');
+    wishLetterModal.classList.add('hidden');
   }
 });
 
@@ -204,6 +208,21 @@ soundBtn.addEventListener('click', () => {
 });
 
 // Midnight celebration trigger
+function openWishLetter() {
+  wishLetterModal.classList.remove('hidden');
+  sound.playChime(659.25, 0.3);
+}
+
+function closeWishLetter() {
+  wishLetterModal.classList.add('hidden');
+}
+
+openWishLetterBtn.addEventListener('click', openWishLetter);
+closeWishLetterBtn.addEventListener('click', closeWishLetter);
+wishLetterModal.addEventListener('click', (e) => {
+  if (e.target === wishLetterModal) closeWishLetter();
+});
+
 function triggerMidnightCelebration() {
   celebrated = true;
   greetingBanner.textContent = 'WELCOME TO OUR 2027 · WITH LOVE, AKEN';
@@ -211,6 +230,7 @@ function triggerMidnightCelebration() {
   countdownEl.classList.add('hidden');
   sky.launchSalvo(8);
   sound.playFanfare();
+  setTimeout(openWishLetter, 1100);
 }
 
 // Countdown timer

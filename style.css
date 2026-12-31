@@ -1,4 +1,4 @@
-﻿:root {
+:root {
   --bg-deep: #050814;
   --bg-mid: #0c142c;
   --glass: rgba(12, 19, 42, 0.62);
@@ -442,6 +442,94 @@ input[type="text"]:focus {
 
 .score-submit-row button {
   white-space: nowrap;
+}
+
+/* Full Wish Letter Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(5, 8, 20, 0.72);
+  backdrop-filter: blur(8px);
+}
+
+.letter-modal {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  max-height: 86vh;
+  overflow-y: auto;
+  padding: 32px 30px;
+  border-radius: 24px;
+  background: linear-gradient(150deg, rgba(20, 26, 56, 0.96), rgba(11, 14, 34, 0.98));
+  border: 1px solid rgba(245, 197, 99, 0.38);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
+  text-align: left;
+}
+
+.modal-close {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.modal-close:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.letter-body {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 0.98rem;
+  line-height: 1.72;
+  color: #f1f5f9;
+}
+
+.letter-body strong {
+  color: #fde68a;
+}
+
+.letter-signoff {
+  margin-top: 22px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font-family: var(--font-display);
+}
+
+.letter-signoff span {
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.letter-signoff strong {
+  font-size: 1.4rem;
+  color: var(--gold);
+}
+
+.letter-signoff em {
+  font-size: 0.9rem;
+  color: var(--cyan);
 }
 
 kbd {
