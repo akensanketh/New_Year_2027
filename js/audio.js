@@ -1,4 +1,4 @@
-// Procedural Web Audio API effects (zero external audio files needed)
+﻿// Procedural Web Audio API effects (zero external audio files needed)
 class SoundEngine {
   constructor() {
     this.ctx = null;

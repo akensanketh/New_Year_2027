@@ -1,4 +1,4 @@
-import { SkyEngine } from './fireworks.js';
+﻿import { SkyEngine } from './fireworks.js';
 import { sound } from './audio.js';
 
 const TARGET_YEAR = 2027;

@@ -1,4 +1,4 @@
-# Hello 2027 — Interactive New Year Wish & Game
+﻿# Hello 2027 — Interactive New Year Wish & Game
 
 A lightweight, zero-dependency interactive web app to celebrate **New Year 2027**. Built with pure HTML5 Canvas, CSS3, ES6 modules, and procedural Web Audio API sound effects.
 

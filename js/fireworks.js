@@ -1,4 +1,4 @@
-import { sound } from './audio.js';
+﻿import { sound } from './audio.js';
 
 const PALETTES = [
   ['#f5c563', '#fde68a', '#ff9f43'],
