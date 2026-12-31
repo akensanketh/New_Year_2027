@@ -1,0 +1,446 @@
+import { SkyEngine } from './fireworks.js';
+import { sound } from './audio.js';
+
+const TARGET_YEAR = 2027;
+const TARGET_TIME = new Date(`January 1, ${TARGET_YEAR} 00:00:00`).getTime();
+
+const FORTUNES = [
+  { text: 'A bold idea you sketch this spring will become your proudest moment by autumn.', color: 'Champagne Gold', number: 27 },
+  { text: 'Unexpected kindness opens a door you didn’t even know was waiting for you.', color: 'Aurora Cyan', number: 14 },
+  { text: 'Consistent small steps turn a quiet goal into an unstoppable breakthrough.', color: 'Amber Glow', number: 9 },
+  { text: 'Say yes to one unfamiliar adventure — it brings your favorite memory of 2027.', color: 'Rose Quartz', number: 33 },
+  { text: 'Clarity arrives right after you let go of something you outgrew in 2026.', color: 'Midnight Silver', number: 7 },
+  { text: 'Your curiosity sparks a new friendship that makes the whole year brighter.', color: 'Starlight Blue', number: 21 },
+  { text: 'Trust the timing: the patience you practiced is finally paying off.', color: 'Emerald Mist', number: 11 },
+  { text: 'Create more than you consume this year, and joy will follow your craft.', color: 'Solar Gold', number: 42 },
+];
+
+const STORAGE_BEST = 'ny2027_spark_best';
+const STORAGE_CAPSULE = 'ny2027_time_capsule';
+
+// Elements
+const canvas = document.getElementById('skyCanvas');
+const tabs = document.querySelectorAll('.tab');
+const panels = {
+  sky: document.getElementById('mode-sky'),
+  game: document.getElementById('mode-game'),
+  fortune: document.getElementById('mode-fortune'),
+};
+const soundBtn = document.getElementById('soundBtn');
+const previewBtn = document.getElementById('previewBtn');
+const toastEl = document.getElementById('toast');
+const wishPopover = document.getElementById('wishPopover');
+const popoverText = document.getElementById('popoverText');
+const popoverAuthor = document.getElementById('popoverAuthor');
+
+// Countdown elements
+const cdDays = document.getElementById('cd-days');
+const cdHours = document.getElementById('cd-hours');
+const cdMins = document.getElementById('cd-mins');
+const cdSecs = document.getElementById('cd-secs');
+const greetingBanner = document.getElementById('greetingBanner');
+const headline = document.getElementById('headline');
+const countdownEl = document.getElementById('countdown');
+const sharedWishCard = document.getElementById('sharedWishCard');
+const wishForm = document.getElementById('wishForm');
+const recipientInput = document.getElementById('recipientInput');
+const wishInput = document.getElementById('wishInput');
+const shareBtn = document.getElementById('shareBtn');
+const salvoBtn = document.getElementById('salvoBtn');
+
+// Game elements
+const gameHud = document.getElementById('gameHud');
+const gameStartCard = document.getElementById('gameStartCard');
+const gameOverCard = document.getElementById('gameOverCard');
+const startGameBtn = document.getElementById('startGameBtn');
+const playAgainBtn = document.getElementById('playAgainBtn');
+const copyScoreBtn = document.getElementById('copyScoreBtn');
+const hudScore = document.getElementById('hudScore');
+const hudCombo = document.getElementById('hudCombo');
+const hudTime = document.getElementById('hudTime');
+const hudBest = document.getElementById('hudBest');
+const menuBest = document.getElementById('menuBest');
+const finalScoreEl = document.getElementById('finalScore');
+const gameTierTitle = document.getElementById('gameTierTitle');
+const gameFortuneText = document.getElementById('gameFortuneText');
+const statCaught = document.getElementById('statCaught');
+const statMaxCombo = document.getElementById('statMaxCombo');
+const statBest = document.getElementById('statBest');
+
+// Fortune & Capsule elements
+const fortuneScene = document.getElementById('fortuneScene');
+const fortuneCard = document.getElementById('fortuneCard');
+const fortuneQuote = document.getElementById('fortuneQuote');
+const fortuneColor = document.getElementById('fortuneColor');
+const fortuneNumber = document.getElementById('fortuneNumber');
+const newFortuneBtn = document.getElementById('newFortuneBtn');
+const capsuleForm = document.getElementById('capsuleForm');
+const goalInputs = [
+  document.getElementById('goal1'),
+  document.getElementById('goal2'),
+  document.getElementById('goal3'),
+];
+const copyCapsuleBtn = document.getElementById('copyCapsuleBtn');
+const capsuleStatus = document.getElementById('capsuleStatus');
+
+let currentMode = 'sky';
+let toastTimer = null;
+let popoverTimer = null;
+let celebrated = false;
+let gameState = {
+  score: 0,
+  combo: 1,
+  maxCombo: 1,
+  caught: 0,
+  timeLeft: 30,
+  best: Number(localStorage.getItem(STORAGE_BEST) || 0),
+  timerId: null,
+};
+
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+}
+
+const sky = new SkyEngine(canvas, {
+  onLanternClick: (lantern, x, y) => {
+    popoverText.textContent = `"${lantern.text}"`;
+    popoverAuthor.textContent = `— ${lantern.author}`;
+    wishPopover.style.left = `${Math.min(window.innerWidth - 280, Math.max(12, x + 12))}px`;
+    wishPopover.style.top = `${Math.min(window.innerHeight - 130, Math.max(76, y - 40))}px`;
+    wishPopover.classList.remove('hidden');
+    clearTimeout(popoverTimer);
+    popoverTimer = setTimeout(() => wishPopover.classList.add('hidden'), 3600);
+  },
+  onGameHit: (target) => {
+    if (target.kind === 'dud') {
+      gameState.combo = 1;
+      updateHud();
+      return;
+    }
+
+    if (target.kind === 'clock') {
+      gameState.timeLeft = Math.min(45, gameState.timeLeft + 3);
+    }
+
+    const earned = (target.points + (target.bonusCleared || 0) * 10) * gameState.combo;
+    gameState.score += earned;
+    gameState.caught += 1 + (target.bonusCleared || 0);
+    gameState.combo = Math.min(8, gameState.combo + 1);
+    gameState.maxCombo = Math.max(gameState.maxCombo, gameState.combo);
+
+    sky.spawnFloatingText(target.x, target.y - 16, `+${earned}`, '#fde68a', 20);
+    updateHud();
+  },
+});
+
+// Canvas interactions
+canvas.addEventListener('pointerdown', (e) => {
+  sky.handlePointer(e.clientX, e.clientY);
+});
+
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'Space' && document.activeElement.tagName !== 'INPUT' && currentMode === 'sky') {
+    e.preventDefault();
+    sky.launchSalvo(4);
+  }
+  if (e.key === 'Escape') {
+    wishPopover.classList.add('hidden');
+  }
+});
+
+// Mode switching
+function switchMode(mode) {
+  currentMode = mode;
+  tabs.forEach((tab) => {
+    const active = tab.dataset.mode === mode;
+    tab.classList.toggle('active', active);
+    tab.setAttribute('aria-selected', String(active));
+  });
+  Object.entries(panels).forEach(([key, panel]) => {
+    panel.hidden = key !== mode;
+    panel.classList.toggle('active', key === mode);
+  });
+  sky.setMode(mode);
+  if (mode !== 'game') {
+    stopGameTimer();
+    gameHud.classList.add('hidden');
+  }
+  if (mode === 'fortune') {
+    loadCapsule();
+  }
+  wishPopover.classList.add('hidden');
+}
+
+tabs.forEach((tab) => {
+  tab.addEventListener('click', () => switchMode(tab.dataset.mode));
+});
+
+// Sound toggle
+soundBtn.addEventListener('click', () => {
+  const on = sound.toggle();
+  soundBtn.textContent = on ? '🔊' : '🔇';
+  soundBtn.setAttribute('aria-pressed', String(on));
+  showToast(on ? 'Sound effects enabled' : 'Sound effects muted');
+});
+
+// Midnight celebration trigger
+function triggerMidnightCelebration() {
+  celebrated = true;
+  greetingBanner.textContent = 'WELCOME TO THE NEW YEAR';
+  headline.innerHTML = 'Happy New Year <span class="gold-shimmer">2027</span>! ✨';
+  countdownEl.classList.add('hidden');
+  sky.launchSalvo(8);
+  sound.playFanfare();
+}
+
+previewBtn.addEventListener('click', () => {
+  if (currentMode !== 'sky') switchMode('sky');
+  triggerMidnightCelebration();
+  showToast('Midnight 2027 celebration launched! 🎆');
+});
+
+// Countdown timer
+const pad = (n) => String(Math.max(0, n)).padStart(2, '0');
+function updateCountdown() {
+  const diff = TARGET_TIME - Date.now();
+  if (diff <= 0) {
+    if (!celebrated) triggerMidnightCelebration();
+    return;
+  }
+  const days = Math.floor(diff / 86400000);
+  const hours = Math.floor((diff % 86400000) / 3600000);
+  const mins = Math.floor((diff % 3600000) / 60000);
+  const secs = Math.floor((diff % 60000) / 1000);
+  cdDays.textContent = pad(days);
+  cdHours.textContent = pad(hours);
+  cdMins.textContent = pad(mins);
+  cdSecs.textContent = pad(secs);
+}
+updateCountdown();
+setInterval(updateCountdown, 1000);
+
+// URL-shared wish loader
+function loadSharedWishFromURL() {
+  const params = new URLSearchParams(window.location.search);
+  const to = params.get('to')?.trim();
+  const wish = params.get('wish')?.trim();
+  if (to || wish) {
+    const line = to && wish
+      ? `For ${to}: “${wish}” — Happy New Year 2027! ✨`
+      : to
+      ? `Happy New Year 2027, ${to}! Wishing you joy & big wins. ✨`
+      : `“${wish}” — Happy New Year 2027! ✨`;
+    sharedWishCard.textContent = line;
+    sharedWishCard.classList.remove('hidden');
+    setTimeout(() => sky.releaseLantern(wish || line, to || 'A Friend'), 450);
+  }
+}
+loadSharedWishFromURL();
+
+// Launch wish lantern
+wishForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const name = recipientInput.value.trim() || 'You';
+  const wish = wishInput.value.trim() || 'Health, joy, and unforgettable adventures in 2027!';
+  sky.releaseLantern(wish, name);
+  sharedWishCard.textContent = `Lantern launched for ${name}: “${wish}”`;
+  sharedWishCard.classList.remove('hidden');
+  wishInput.value = '';
+  showToast('Your 2027 wish lantern is rising into the sky! 🏮');
+  sound.playChime(659.25, 0.3);
+});
+
+// Copy shareable wish URL
+shareBtn.addEventListener('click', async () => {
+  const url = new URL(window.location.href);
+  const to = recipientInput.value.trim();
+  const wish = wishInput.value.trim();
+  url.search = '';
+  if (to) url.searchParams.set('to', to);
+  if (wish) url.searchParams.set('wish', wish);
+  try {
+    await navigator.clipboard.writeText(url.toString());
+    showToast('Shareable 2027 wish link copied! 🔗');
+  } catch {
+    showToast('Copy the URL from your address bar to share.');
+  }
+});
+
+salvoBtn.addEventListener('click', () => {
+  sky.launchSalvo(7);
+});
+
+// Spark Rush Mini-Game
+function updateHud() {
+  hudScore.textContent = gameState.score;
+  hudCombo.textContent = `x${gameState.combo}`;
+  hudTime.textContent = gameState.timeLeft;
+  hudBest.textContent = gameState.best;
+  menuBest.textContent = gameState.best;
+}
+
+function stopGameTimer() {
+  if (gameState.timerId) {
+    clearInterval(gameState.timerId);
+    gameState.timerId = null;
+  }
+}
+
+function startGame() {
+  stopGameTimer();
+  gameState.score = 0;
+  gameState.combo = 1;
+  gameState.maxCombo = 1;
+  gameState.caught = 0;
+  gameState.timeLeft = 30;
+
+  gameStartCard.classList.add('hidden');
+  gameOverCard.classList.add('hidden');
+  gameHud.classList.remove('hidden');
+  updateHud();
+  sky.startGame();
+
+  gameState.timerId = setInterval(() => {
+    gameState.timeLeft -= 1;
+    updateHud();
+    if (gameState.timeLeft <= 0) {
+      endGame();
+    }
+  }, 1000);
+}
+
+function endGame() {
+  stopGameTimer();
+  sky.stopGame();
+  gameHud.classList.add('hidden');
+
+  if (gameState.score > gameState.best) {
+    gameState.best = gameState.score;
+    localStorage.setItem(STORAGE_BEST, String(gameState.best));
+  }
+
+  finalScoreEl.textContent = gameState.score;
+  statCaught.textContent = gameState.caught;
+  statMaxCombo.textContent = `x${gameState.maxCombo}`;
+  statBest.textContent = gameState.best;
+  menuBest.textContent = gameState.best;
+
+  let tier = 'Spark Starter';
+  let msg = 'Every bright year starts with a single spark. Try again to build a higher combo!';
+  if (gameState.score >= 1200) {
+    tier = 'Supernova Legend';
+    msg = 'Unstoppable reflexes! 2027 is going to be electric for you.';
+  } else if (gameState.score >= 600) {
+    tier = 'Skyline Master';
+    msg = 'Brilliant aim and focus — may your 2027 shine just as brightly!';
+  } else if (gameState.score >= 250) {
+    tier = 'Lantern Keeper';
+    msg = 'A glowing start to the new year. Go for a Supernova next round!';
+  }
+
+  gameTierTitle.textContent = tier;
+  gameFortuneText.textContent = msg;
+  gameOverCard.classList.remove('hidden');
+  sky.launchSalvo(6);
+  sound.playFanfare();
+}
+
+startGameBtn.addEventListener('click', startGame);
+playAgainBtn.addEventListener('click', startGame);
+copyScoreBtn.addEventListener('click', async () => {
+  const txt = `I scored ${gameState.score} points (${gameTierTitle.textContent}, max combo x${gameState.maxCombo}) in Spark Rush 2027! 🎆`;
+  try {
+    await navigator.clipboard.writeText(txt);
+    showToast('Score copied to clipboard!');
+  } catch {
+    showToast(txt);
+  }
+});
+
+// Fortune Card
+let lastFortuneIdx = -1;
+function pickFortune() {
+  let idx = Math.floor(Math.random() * FORTUNES.length);
+  if (idx === lastFortuneIdx) idx = (idx + 1) % FORTUNES.length;
+  lastFortuneIdx = idx;
+  const f = FORTUNES[idx];
+  fortuneQuote.textContent = `“${f.text}”`;
+  fortuneColor.textContent = f.color;
+  fortuneNumber.textContent = f.number;
+}
+pickFortune();
+
+fortuneScene.addEventListener('click', () => {
+  fortuneCard.classList.toggle('flipped');
+  sound.playChime(587.33, 0.2);
+});
+fortuneScene.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    fortuneCard.classList.toggle('flipped');
+    sound.playChime(587.33, 0.2);
+  }
+});
+newFortuneBtn.addEventListener('click', () => {
+  fortuneCard.classList.remove('flipped');
+  setTimeout(() => {
+    pickFortune();
+    fortuneCard.classList.add('flipped');
+    sound.playChime(783.99, 0.24);
+  }, 240);
+});
+
+// Time Capsule
+function loadCapsule() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_CAPSULE) || 'null');
+    if (saved) {
+      goalInputs.forEach((el, i) => {
+        el.value = saved.goals[i] || '';
+      });
+      capsuleStatus.textContent = `Sealed on ${saved.savedAt} ✨`;
+    }
+  } catch {
+    // ignore invalid JSON
+  }
+}
+
+capsuleForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const goals = goalInputs.map((el) => el.value.trim());
+  if (!goals.some(Boolean)) {
+    showToast('Write at least one 2027 intention first.');
+    return;
+  }
+  const payload = {
+    goals,
+    savedAt: new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }),
+  };
+  localStorage.setItem(STORAGE_CAPSULE, JSON.stringify(payload));
+  capsuleStatus.textContent = `Sealed on ${payload.savedAt} ✨`;
+  showToast('Time capsule sealed for 2027! 🔒');
+  sound.playFanfare();
+});
+
+copyCapsuleBtn.addEventListener('click', async () => {
+  const lines = goalInputs
+    .map((el, i) => el.value.trim() ? `${i + 1}. ${el.value.trim()}` : '')
+    .filter(Boolean);
+  if (!lines.length) {
+    showToast('Add an intention first before copying.');
+    return;
+  }
+  const text = `My 2027 Time Capsule:\n${lines.join('\n')}`;
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast('2027 intentions copied!');
+  } catch {
+    showToast('Could not access clipboard.');
+  }
+});
+
+// Initialize best score on load
+updateHud();

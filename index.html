@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hello 2027 — Interactive New Year Wish & Game</title>
+  <meta name="description" content="Launch sky lanterns with your 2027 wishes, watch live fireworks, count down to midnight, and play the Spark Rush mini-game." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="skyCanvas" aria-label="Interactive night sky with fireworks and lanterns"></canvas>
+
+  <!-- Subtle top aurora glow -->
+  <div class="aurora" aria-hidden="true"></div>
+
+  <!-- Header navigation -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span class="brand-text">2027</span>
+    </div>
+
+    <nav class="mode-tabs" role="tablist" aria-label="Experience modes">
+      <button class="tab active" role="tab" aria-selected="true" data-mode="sky">Sky &amp; Wish</button>
+      <button class="tab" role="tab" aria-selected="false" data-mode="game">Spark Rush</button>
+      <button class="tab" role="tab" aria-selected="false" data-mode="fortune">Fortune &amp; Capsule</button>
+    </nav>
+
+    <div class="topbar-actions">
+      <button id="previewBtn" class="icon-btn" title="Preview midnight celebration" aria-label="Preview midnight celebration">🎆</button>
+      <button id="soundBtn" class="icon-btn" title="Toggle sound effects" aria-pressed="false" aria-label="Toggle sound effects">🔇</button>
+    </div>
+  </header>
+
+  <!-- Main Overlay -->
+  <main class="stage">
+    <!-- MODE 1: SKY & WISH -->
+    <section id="mode-sky" class="mode-panel active" role="tabpanel">
+      <div class="hero-card">
+        <p id="greetingBanner" class="eyebrow">COUNTING DOWN TO MIDNIGHT</p>
+        <h1 id="headline" class="display-title">Hello, <span class="gold-shimmer">2027</span></h1>
+
+        <div id="countdown" class="countdown" aria-live="polite">
+          <div class="time-box">
+            <span id="cd-days">00</span>
+            <small>Days</small>
+          </div>
+          <span class="sep" aria-hidden="true">:</span>
+          <div class="time-box">
+            <span id="cd-hours">00</span>
+            <small>Hours</small>
+          </div>
+          <span class="sep" aria-hidden="true">:</span>
+          <div class="time-box">
+            <span id="cd-mins">00</span>
+            <small>Mins</small>
+          </div>
+          <span class="sep" aria-hidden="true">:</span>
+          <div class="time-box">
+            <span id="cd-secs">00</span>
+            <small>Secs</small>
+          </div>
+        </div>
+
+        <p id="sharedWishCard" class="shared-wish hidden"></p>
+
+        <form id="wishForm" class="wish-form" autocomplete="off">
+          <div class="input-row">
+            <input id="recipientInput" type="text" maxlength="28" placeholder="Your name or someone's name" aria-label="Name for the wish" />
+            <input id="wishInput" type="text" maxlength="70" placeholder="Make a wish for 2027..." aria-label="Your 2027 wish" />
+          </div>
+          <div class="btn-row">
+            <button type="submit" class="btn-primary">Release Wish Lantern ✨</button>
+            <button type="button" id="shareBtn" class="btn-secondary">Copy Wish Link</button>
+            <button type="button" id="salvoBtn" class="btn-secondary">Grand Salvo</button>
+          </div>
+        </form>
+
+        <p class="hint">Click or drag anywhere on the sky to launch fireworks &middot; Press <kbd>Space</kbd> for a burst</p>
+      </div>
+    </section>
+
+    <!-- MODE 2: SPARK RUSH MINI-GAME -->
+    <section id="mode-game" class="mode-panel" role="tabpanel" hidden>
+      <div id="gameHud" class="game-hud hidden">
+        <div class="hud-pill">Score <strong id="hudScore">0</strong></div>
+        <div class="hud-pill accent">Combo <strong id="hudCombo">x1</strong></div>
+        <div class="hud-pill timer">Time <strong id="hudTime">30</strong>s</div>
+        <div class="hud-pill">Best <strong id="hudBest">0</strong></div>
+      </div>
+
+      <div id="gameStartCard" class="glass-card game-card">
+        <p class="eyebrow">30-SECOND ARCADE CHALLENGE</p>
+        <h2 class="section-title">Spark Rush <span class="gold-shimmer">2027</span></h2>
+        <p class="card-copy">
+          Catch glowing <strong>Wish Stars</strong> &amp; <strong>Golden Lanterns</strong> before they drift away.
+          Hit <strong>Clock Orbs</strong> (+3s) and <strong>Supernovas</strong> (clear sky). Avoid dark red <strong>Duds</strong>!
+        </p>
+        <div class="legend">
+          <span><i class="dot gold"></i> Star +10</span>
+          <span><i class="dot amber"></i> Lantern +25</span>
+          <span><i class="dot cyan"></i> Time +3s</span>
+          <span><i class="dot rose"></i> Supernova</span>
+          <span><i class="dot dud"></i> Dud (resets combo)</span>
+        </div>
+        <div class="btn-row center">
+          <button id="startGameBtn" class="btn-primary">Start Game 🚀</button>
+        </div>
+        <p class="best-line">Personal Best: <strong id="menuBest">0</strong></p>
+      </div>
+
+      <div id="gameOverCard" class="glass-card game-card hidden">
+        <p class="eyebrow">ROUND COMPLETE</p>
+        <h2 class="section-title">Final Score: <span id="finalScore" class="gold-shimmer">0</span></h2>
+        <p id="gameTierTitle" class="tier-badge">Starlight Catcher</p>
+        <p id="gameFortuneText" class="card-copy"></p>
+        <div class="stats-row">
+          <div><strong id="statCaught">0</strong><span>Caught</span></div>
+          <div><strong id="statMaxCombo">x1</strong><span>Max Combo</span></div>
+          <div><strong id="statBest">0</strong><span>Best</span></div>
+        </div>
+        <div class="btn-row center">
+          <button id="playAgainBtn" class="btn-primary">Play Again</button>
+          <button id="copyScoreBtn" class="btn-secondary">Copy Score</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODE 3: FORTUNE & TIME CAPSULE -->
+    <section id="mode-fortune" class="mode-panel" role="tabpanel" hidden>
+      <div class="split-grid">
+        <!-- Fortune Envelope -->
+        <div class="glass-card fortune-box">
+          <p class="eyebrow">MIDNIGHT ORACLE</p>
+          <h2 class="section-title">2027 Fortune Card</h2>
+          <div class="flip-scene" id="fortuneScene" tabindex="0" role="button" aria-label="Flip your 2027 fortune card">
+            <div class="flip-card" id="fortuneCard">
+              <div class="flip-face flip-front">
+                <div class="seal">2027</div>
+                <p>Tap to open your<br />New Year Fortune</p>
+              </div>
+              <div class="flip-face flip-back">
+                <span class="eyebrow small">YOUR 2027 OMEN</span>
+                <p id="fortuneQuote" class="fortune-quote"></p>
+                <div class="fortune-meta">
+                  <span>Lucky Hue: <strong id="fortuneColor">Gold</strong></span>
+                  <span>Number: <strong id="fortuneNumber">27</strong></span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="btn-row center">
+            <button id="newFortuneBtn" class="btn-secondary">Draw Another Card</button>
+          </div>
+        </div>
+
+        <!-- Time Capsule -->
+        <div class="glass-card capsule-box">
+          <p class="eyebrow">TIME CAPSULE</p>
+          <h2 class="section-title">3 Intentions for 2027</h2>
+          <p class="card-copy small">Saved locally in your browser so you can revisit them anytime this year.</p>
+          <form id="capsuleForm" class="capsule-form">
+            <input id="goal1" type="text" maxlength="80" placeholder="1. Something I want to build or learn..." aria-label="First intention" />
+            <input id="goal2" type="text" maxlength="80" placeholder="2. A habit I want to keep..." aria-label="Second intention" />
+            <input id="goal3" type="text" maxlength="80" placeholder="3. A memory I want to make..." aria-label="Third intention" />
+            <div class="btn-row">
+              <button type="submit" class="btn-primary">Seal Capsule 🔒</button>
+              <button type="button" id="copyCapsuleBtn" class="btn-secondary">Copy</button>
+            </div>
+          </form>
+          <p id="capsuleStatus" class="capsule-status"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Wish Lantern inspection popover -->
+  <div id="wishPopover" class="wish-popover hidden" role="dialog" aria-label="Lantern wish">
+    <span class="popover-label">✨ Sky Wish</span>
+    <p id="popoverText"></p>
+    <small id="popoverAuthor"></small>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
